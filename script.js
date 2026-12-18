@@ -2,9 +2,7 @@
 function updateClock() {
   const el = document.getElementById("local-time");
   if (!el) return;
-  const now = new Date(
-    new Date().toLocaleString("en-US", { timeZone: "America/Guayaquil" })
-  );
+  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Guayaquil" }));
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
   el.textContent = `${hh}:${mm}`;
@@ -12,136 +10,169 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 30000);
 
-// In-page nav links (top nav + dropdown): handle scrolling ourselves so
-// behavior doesn't depend on native anchor-click timing.
-document.querySelectorAll(".nav-links a[href^='#']").forEach((link) => {
-  link.addEventListener("click", (e) => {
-    const id = link.getAttribute("href");
-    const target = document.querySelector(id);
-    if (!target) return;
-    e.preventDefault();
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.pushState(null, "", id);
-  });
-});
+// Motion preference
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Nav dropdown
-const dropdownTrigger = document.getElementById("work-menu-trigger");
-const dropdownPanel = document.getElementById("work-menu");
-
-function closeDropdown() {
-  dropdownTrigger.setAttribute("aria-expanded", "false");
-  dropdownPanel.hidden = true;
-}
-
-function toggleDropdown() {
-  const isOpen = dropdownTrigger.getAttribute("aria-expanded") === "true";
-  dropdownTrigger.setAttribute("aria-expanded", String(!isOpen));
-  dropdownPanel.hidden = isOpen;
-}
-
-if (dropdownTrigger && dropdownPanel) {
-  dropdownTrigger.addEventListener("click", (e) => {
-    e.stopPropagation();
-    toggleDropdown();
-  });
-
-  dropdownPanel.querySelectorAll(".nav-dropdown-item").forEach((item) => {
-    item.addEventListener("click", () => {
-      setTimeout(closeDropdown, 0);
+// In-page links
+{
+  const links = document.querySelectorAll(".nav-links a[href^='#']");
+  links.forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      const id = href;
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      history.pushState(null, "", id);
     });
   });
-
-  document.addEventListener("click", (e) => {
-    if (!dropdownPanel.contains(e.target) && e.target !== dropdownTrigger) {
-      closeDropdown();
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDropdown();
-  });
 }
 
-// Scroll spotlight
-const prefersReducedMotion = window.matchMedia(
-  "(prefers-reduced-motion: reduce)"
-).matches;
+// Dropdown
+{
+  const trigger = document.getElementById("work-menu-trigger");
+  const panel = document.getElementById("work-menu");
 
-if (!prefersReducedMotion) {
-  const content = document.querySelector(".content");
-  const sections = Array.from(document.querySelectorAll(".section[data-section]"));
-  const railFill = document.querySelector(".scroll-rail-fill");
-  const railDot = document.querySelector(".scroll-rail-dot");
+  if (trigger && panel) {
+    const open = () => {
+      trigger.setAttribute("aria-expanded", "true");
+      panel.classList.add("is-open");
+    };
 
-  let ticking = false;
+    const close = () => {
+      trigger.setAttribute("aria-expanded", "false");
+      panel.classList.remove("is-open");
+    };
 
-  function updateSpotlight() {
-    ticking = false;
-    const focusY = window.innerHeight * 0.42;
-    const contentTop = content.getBoundingClientRect().top;
-    const atBottom =
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 2;
+    const isOpen = () => panel.classList.contains("is-open");
 
-    let activeIndex = -1;
-    if (atBottom) {
-      activeIndex = sections.length - 1;
-    } else {
-      let bestDistance = Infinity;
-      sections.forEach((section, i) => {
-        const rect = section.getBoundingClientRect();
-        const inside = focusY >= rect.top && focusY <= rect.bottom;
-        const distance = inside
-          ? 0
-          : Math.min(Math.abs(rect.top - focusY), Math.abs(rect.bottom - focusY));
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          activeIndex = i;
-        }
-      });
-    }
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isOpen()) close();
+      else open();
+    });
 
-    sections.forEach((section, i) => {
-      section.classList.remove("is-active", "is-near", "is-far");
-      if (i === activeIndex) {
-        section.classList.add("is-active");
-      } else if (Math.abs(i - activeIndex) === 1) {
-        section.classList.add("is-near");
-      } else {
-        section.classList.add("is-far");
+    panel.addEventListener("click", (e) => {
+      const item = e.target.closest(".nav-dropdown-item");
+      if (!item) return;
+      setTimeout(() => {
+        close();
+      }, 0);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!isOpen()) return;
+      if (panel.contains(e.target) || trigger.contains(e.target)) return;
+      close();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !isOpen()) return;
+      close();
+      if (panel.contains(document.activeElement)) {
+        trigger.focus();
       }
     });
+  }
+}
 
-    if (!railFill || !railDot) return;
+// Reveal on enter
+{
+  const items = [...document.querySelectorAll("[data-reveal]")];
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("is-revealed"));
+  } else {
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-revealed");
+          obs.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    );
+    items.forEach((el) => observer.observe(el));
+  }
+}
 
-    if (atBottom) {
-      const fullHeight = content.getBoundingClientRect().height;
-      railFill.style.height = `${fullHeight}px`;
-      railDot.style.top = `${fullHeight}px`;
-      return;
+// Current-section nav highlight
+{
+  if ("IntersectionObserver" in window) {
+    const map = new Map();
+    map.set("now", document.querySelector('.nav-link[href="#now"]'));
+    map.set("research", document.querySelector('.nav-link[href="#research"]'));
+    const workTrigger = document.getElementById("work-menu-trigger");
+    map.set("scientific-background", workTrigger);
+    map.set("publications", workTrigger);
+    map.set("recognition", workTrigger);
+
+    const sections = [...document.querySelectorAll(".section[data-section]")];
+    const mappedNavs = [...new Set([...map.values()].filter(Boolean))];
+    let currentSectionId = "";
+
+    const setCurrent = (sectionId) => {
+      if (currentSectionId === sectionId) return;
+      currentSectionId = sectionId;
+      mappedNavs.forEach((el) => el.classList.remove("is-current"));
+      const navEl = map.get(sectionId);
+      if (navEl) navEl.classList.add("is-current");
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = entry.target.getAttribute("data-section") || entry.target.id;
+          setCurrent(id);
+          break;
+        }
+      },
+      { rootMargin: "-35% 0px -60% 0px", threshold: 0 }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+  }
+}
+
+// Scroll-linked updates
+{
+  const nav = document.querySelector(".nav");
+  const rail = document.querySelector(".scroll-rail");
+  const content = document.querySelector(".content");
+  let ticking = false;
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  const update = () => {
+    ticking = false;
+
+    if (nav) {
+      nav.classList.toggle("is-scrolled", window.scrollY > 8);
     }
 
-    const activeSection = sections[activeIndex];
-    if (!activeSection) return;
-    const top = activeSection.getBoundingClientRect().top - contentTop;
-    railFill.style.height = `${Math.max(0, top)}px`;
-    railDot.style.top = `${Math.max(0, top)}px`;
-  }
-
-  function onScroll() {
-    if (!ticking) {
-      window.requestAnimationFrame(updateSpotlight);
-      ticking = true;
+    if (rail && content) {
+      const rect = content.getBoundingClientRect();
+      const focusY = window.innerHeight * 0.4;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const progress = atBottom ? 1 : clamp((focusY - rect.top) / rect.height, 0, 1);
+      rail.style.setProperty("--rail-progress", progress.toFixed(4));
+      rail.style.setProperty("--rail-y", `${(progress * rect.height).toFixed(1)}px`);
     }
-  }
+  };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
+  const requestUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  };
 
-  if (location.hash) {
-    const target = document.querySelector(location.hash);
-    if (target) target.scrollIntoView();
-  }
-  updateSpotlight();
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", requestUpdate);
+  update();
 }

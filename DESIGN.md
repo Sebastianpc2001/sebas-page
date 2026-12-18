@@ -39,15 +39,17 @@
 
 ## Layout
 - **Approach:** Grid-disciplined single column for content; the nav is the only full-width element.
-- **Nav:** Fixed-position top bar. Brand left (dot + name). Right: primary links (Now, Research), a "Work" dropdown (Scientific Background, Publications & Patent, Recognition), a Personal link (routes to the second, blue-themed page), and a filled Contact button.
+- **Nav:** Fixed-position top bar. Brand left (dot + name). Right: primary links (Now, Research), a "Work" dropdown (Scientific Background, Publications & Patent, Recognition), and a filled Contact button.
 - **Border radius:** 4px (buttons), 6px (dropdown panel), 999px (dots/avatar).
 
 ## Motion
 - **Approach:** Intentional — CSS transform/opacity only, per Vercel's engineering guidelines. Honors `prefers-reduced-motion` (all scroll-driven effects become static/full-opacity when set).
 - **Easing:** ease-out on enter/reveal, ease-in-out on continuous states (pulse).
 - **Duration:** word-level opacity 150–200ms, section-level opacity 300–400ms, pulse loop 2.4s.
-- **Signature interaction — scroll spotlight:** the section nearest the viewport's reading line gets a ~10-word "spotlight" window (bright) inside an otherwise dimmed paragraph, moving as the user scrolls. Adjacent sections sit at 0.55 opacity, distant sections at 0.3. A vertical rail in the left margin (track + fill + dot) visually tracks the spotlight's position — the dot always sits level with the current spotlighted line.
-- **Nav dropdown:** click-toggle, `aria-expanded`, closes on outside click / Escape.
+- **Reveal on enter:** header, intro, each section and the footer fade up once (opacity 0→1, translateY 14px→0, 700ms, cubic-bezier(0.22,1,0.36,1)); intro staggers 90ms after the header. All text stays at full opacity after reveal; no scroll-linked dimming.
+- **Scroll rail:** left-margin track + fill + dot driven directly by scroll via `--rail-progress`/`--rail-y` custom properties (transform only, no easing lag).
+- **Nav:** transparent at top, gains background + hairline border once scrolled; the link for the current section turns ivory (Work trigger for its submenu sections). Anchors land `nav-height + 32px` below the top.
+- **Nav dropdown:** click-toggle, `aria-expanded`, fades/scales in 160ms from top center, chevron rotates; closes on outside click / Escape (focus returns to trigger).
 - **Footer pulse:** the location dot pulses opacity 0.6↔1 on a 2.4s loop (paused under reduced-motion).
 
 ## Second Page — "Personal" (planned, not yet built)
@@ -64,3 +66,4 @@
 | 2026-09-03 | Added nav, dropdown, contact button, scroll rail | User requested a "bigger change" with more structure and interactivity than the original one-pager |
 | 2026-09-03 | Refined scroll-clarity from whole-paragraph opacity to a ~10-word moving spotlight | User feedback: too much text was at full clarity at once; capped the focus window at ~10 words |
 | 2026-09-03 | Deferred the blue "Personal" page + cube-transition to a follow-up build | User chose to ship the professional/red page first, personal page next |
+| 2026-12-18 | Replaced section dimming + spotlight with one-time reveal, transform-driven rail, animated dropdown, nav scrolled/current states; removed Personal link | User said motion looked bad; dimming made most text faded and rail lagged. Personal page hidden until it has real content |
