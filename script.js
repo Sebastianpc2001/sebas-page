@@ -10,83 +10,48 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 30000);
 
-// Motion preference
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// In-page links
-{
-  const links = document.querySelectorAll(".nav-links a[href^='#']");
-  links.forEach((link) => {
-    link.addEventListener("click", (e) => {
-      const href = link.getAttribute("href");
-      if (!href || href === "#") return;
-      const id = href;
-      const target = document.querySelector(id);
-      if (!target) return;
-      e.preventDefault();
-      target.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
-      history.pushState(null, "", id);
-    });
-  });
-}
-
-// Dropdown
-{
-  const trigger = document.getElementById("work-menu-trigger");
-  const panel = document.getElementById("work-menu");
-
-  if (trigger && panel) {
-    const open = () => {
-      trigger.setAttribute("aria-expanded", "true");
-      panel.classList.add("is-open");
-    };
-
-    const close = () => {
-      trigger.setAttribute("aria-expanded", "false");
-      panel.classList.remove("is-open");
-    };
-
-    const isOpen = () => panel.classList.contains("is-open");
-
-    trigger.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isOpen()) close();
-      else open();
-    });
-
-    panel.addEventListener("click", (e) => {
-      const item = e.target.closest(".nav-dropdown-item");
-      if (!item) return;
-      setTimeout(() => {
-        close();
-      }, 0);
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!isOpen()) return;
-      if (panel.contains(e.target) || trigger.contains(e.target)) return;
-      close();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape" || !isOpen()) return;
-      close();
-      if (panel.contains(document.activeElement)) {
-        trigger.focus();
+// Hero: split into words so they can arrive one after another
+const heroLine = document.querySelector(".hero-line");
+if (heroLine) {
+  let i = 0;
+  const wrap = (node) => {
+    [...node.childNodes].forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            frag.append(" ");
+            return;
+          }
+          const span = document.createElement("span");
+          span.className = "word";
+          span.style.setProperty("--delay", `${180 + i++ * 40}ms`);
+          span.textContent = part;
+          frag.append(span);
+        });
+        child.replaceWith(frag);
+      } else {
+        wrap(child);
       }
     });
-  }
+  };
+  wrap(heroLine);
+  heroLine.setAttribute("aria-label", heroLine.textContent.replace(/\s+/g, " ").trim());
 }
 
 // Reveal on enter
 {
-  const items = [...document.querySelectorAll("[data-reveal]")];
+  const words = [...document.querySelectorAll(".word")];
+  const items = [...document.querySelectorAll(".reveal")];
   if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-    items.forEach((el) => el.classList.add("is-revealed"));
+    [...words, ...items].forEach((el) => el.classList.add("is-revealed"));
   } else {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => words.forEach((el) => el.classList.add("is-revealed")));
+    });
     const observer = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
@@ -101,78 +66,157 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
   }
 }
 
-// Current-section nav highlight
-{
-  if ("IntersectionObserver" in window) {
-    const map = new Map();
-    map.set("now", document.querySelector('.nav-link[href="#now"]'));
-    map.set("research", document.querySelector('.nav-link[href="#research"]'));
-    const workTrigger = document.getElementById("work-menu-trigger");
-    map.set("scientific-background", workTrigger);
-    map.set("publications", workTrigger);
-    map.set("recognition", workTrigger);
+// Membrane: the bar's bottom edge is a resting cell membrane. Entering a
+// section (or hovering a label or link) fires an action potential that
+// propagates across the page; the readout probes the voltage under it.
+const membrane = (() => {
+  const canvas = document.querySelector(".membrane");
+  const readout = document.querySelector(".bar-readout");
+  const vm = document.getElementById("vm");
+  if (!canvas || !canvas.getContext) return { fire() {} };
 
-    const sections = [...document.querySelectorAll(".section[data-section]")];
-    const mappedNavs = [...new Set([...map.values()].filter(Boolean))];
-    let currentSectionId = "";
+  const ctx = canvas.getContext("2d");
+  const BASE = 28; // baseline y inside the canvas (sits on the bar's bottom edge)
+  const AMP = 15; // spike height in px
+  const TAIL = 120; // px from spike front to full recovery
+  const SPEED = 1.15; // px per ms
+  const spikes = [];
+  let width = 0;
+  let height = 0;
+  let lastFire = 0;
 
-    const setCurrent = (sectionId) => {
-      if (currentSectionId === sectionId) return;
-      currentSectionId = sectionId;
-      mappedNavs.forEach((el) => el.classList.remove("is-current"));
-      const navEl = map.get(sectionId);
-      if (navEl) navEl.classList.add("is-current");
-    };
+  const colors = {
+    text: "rgba(242, 237, 228, 0.5)",
+    faint: "#2a2725",
+    accent: "#de271a",
+  };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const id = entry.target.getAttribute("data-section") || entry.target.id;
-          setCurrent(id);
-          break;
-        }
-      },
-      { rootMargin: "-35% 0px -60% 0px", threshold: 0 }
-    );
+  const smooth = (t) => t * t * (3 - 2 * t);
 
-    sections.forEach((section) => observer.observe(section));
+  // Action potential shape, u = distance behind the spike front in px.
+  function shape(u) {
+    if (u < 0 || u > TAIL) return 0;
+    if (u < 6) return smooth(u / 6);
+    if (u < 26) return 1 - 1.3 * smooth((u - 6) / 20);
+    return -0.3 * (1 - smooth((u - 26) / (TAIL - 26)));
   }
-}
 
-// Scroll-linked updates
-{
-  const nav = document.querySelector(".nav");
-  const rail = document.querySelector(".scroll-rail");
-  const content = document.querySelector(".content");
-  let ticking = false;
+  function displacement(x, now) {
+    let d = 0;
+    for (const s of spikes) d += shape(s.x0 + (now - s.t0) * SPEED - x);
+    return d;
+  }
 
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  function noise(x, now) {
+    if (prefersReducedMotion) return 0;
+    return 0.35 * Math.sin(x * 0.02 + now * 0.0013) + 0.25 * Math.sin(x * 0.051 - now * 0.0021);
+  }
 
-  const update = () => {
-    ticking = false;
+  function y(x, now) {
+    return BASE - AMP * displacement(x, now) - noise(x, now);
+  }
 
-    if (nav) {
-      nav.classList.toggle("is-scrolled", window.scrollY > 8);
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function strokeRange(from, to, color, now, lineWidth = 1) {
+    from = Math.max(0, from);
+    to = Math.min(width, to);
+    if (to <= from) return;
+    ctx.beginPath();
+    for (let x = from; x <= to; x += 2) {
+      if (x === from) ctx.moveTo(x, y(x, now));
+      else ctx.lineTo(x, y(x, now));
+    }
+    ctx.lineTo(to, y(to, now));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+
+  function draw(now) {
+    for (let i = spikes.length - 1; i >= 0; i--) {
+      if (spikes[i].x0 + (now - spikes[i].t0) * SPEED - TAIL > width) spikes.splice(i, 1);
     }
 
-    if (rail && content) {
-      const rect = content.getBoundingClientRect();
-      const focusY = window.innerHeight * 0.4;
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      const progress = atBottom ? 1 : clamp((focusY - rect.top) / rect.height, 0, 1);
-      rail.style.setProperty("--rail-progress", progress.toFixed(4));
-      rail.style.setProperty("--rail-y", `${(progress * rect.height).toFixed(1)}px`);
+    ctx.clearRect(0, 0, width, height);
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    const split = progress * width;
+
+    strokeRange(0, split, colors.text, now);
+    strokeRange(split, width, colors.faint, now);
+    for (const s of spikes) {
+      const front = s.x0 + (now - s.t0) * SPEED;
+      strokeRange(front - TAIL * 0.4, front + 2, colors.accent, now, 1.25);
     }
-  };
 
-  const requestUpdate = () => {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(update);
-  };
+    if (readout && vm) {
+      const rect = readout.getBoundingClientRect();
+      const d = displacement(rect.left + rect.width / 2, now);
+      const mv = Math.round(d >= 0 ? -70 + d * 110 : -70 + d * 33);
+      vm.textContent = (mv < 0 ? "−" : "+") + Math.abs(mv);
+      readout.classList.toggle("is-firing", d > 0.15);
+    }
+  }
 
-  window.addEventListener("scroll", requestUpdate, { passive: true });
-  window.addEventListener("resize", requestUpdate);
-  update();
+  function loop(now) {
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  function fire() {
+    if (prefersReducedMotion) return;
+    const now = performance.now();
+    if (now - lastFire < 280 || spikes.length >= 5) return;
+    lastFire = now;
+    spikes.push({ x0: -4, t0: now });
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  if (prefersReducedMotion) {
+    const redraw = () => draw(performance.now());
+    redraw();
+    window.addEventListener("scroll", redraw, { passive: true });
+    window.addEventListener("resize", redraw);
+  } else {
+    requestAnimationFrame(loop);
+  }
+
+  return { fire };
+})();
+
+setTimeout(() => membrane.fire(), 900);
+document.querySelector(".bar")?.addEventListener("click", (e) => {
+  if (!e.target.closest("a")) membrane.fire();
+});
+document.querySelectorAll(".entry-label, .entry a").forEach((el) => {
+  el.addEventListener("mouseenter", () => membrane.fire());
+});
+
+// Current section: label turns red and the membrane fires
+if ("IntersectionObserver" in window) {
+  const entries = [...document.querySelectorAll(".entry")];
+  let current = null;
+  const observer = new IntersectionObserver(
+    (records) => {
+      for (const record of records) {
+        if (!record.isIntersecting || record.target === current) continue;
+        current?.classList.remove("is-current");
+        current = record.target;
+        current.classList.add("is-current");
+        membrane.fire();
+        break;
+      }
+    },
+    { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+  );
+  entries.forEach((entry) => observer.observe(entry));
 }

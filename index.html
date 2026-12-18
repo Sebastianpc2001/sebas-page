@@ -63,153 +63,142 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <nav class="nav">
-      <a href="#top" class="nav-brand">
-        <span class="signal-dot" aria-hidden="true"></span>
-        <span>Sebastian Peñaherrera</span>
-      </a>
-      <div class="nav-links">
-        <a href="#now" class="nav-link">Now</a>
-        <a href="#research" class="nav-link">Research</a>
-        <div class="nav-dropdown">
-          <button
-            class="nav-link nav-dropdown-trigger"
-            aria-expanded="false"
-            aria-controls="work-menu"
-            id="work-menu-trigger"
-          >
-            Work <span class="chevron" aria-hidden="true">▾</span>
-          </button>
-          <div class="nav-dropdown-panel" id="work-menu" role="menu" aria-labelledby="work-menu-trigger">
-            <a href="#scientific-background" class="nav-dropdown-item" role="menuitem">Scientific Background</a>
-            <a href="#publications" class="nav-dropdown-item" role="menuitem">Publications &amp; Patent</a>
-            <a href="#recognition" class="nav-dropdown-item" role="menuitem">Recognition</a>
-          </div>
-        </div>
-        <a href="#links" class="nav-contact">Contact</a>
-      </div>
-    </nav>
+    <header class="bar">
+      <a href="#top" class="bar-name">Sebastian Peñaherrera</a>
+      <span class="bar-readout" aria-hidden="true"
+        ><span class="bar-readout-label">Vm</span> <span id="vm">−70</span> mV</span
+      >
+      <canvas class="membrane" aria-hidden="true"></canvas>
+    </header>
 
-    <main class="wrap" id="top">
-      <div class="content">
-        <header class="header" data-reveal>
-          <div class="avatar-placeholder" aria-hidden="true">SP</div>
-          <div class="name-column">
-            <h1 class="name">Sebastian Peñaherrera</h1>
-          </div>
-        </header>
+    <main class="page" id="top">
+      <section class="hero">
+        <p class="hero-kicker reveal">Biotechnology engineer &amp; entrepreneur</p>
+        <h1 class="hero-line">
+          Working on curing age-related diseases by harnessing
+          <em>cellular intelligence</em> and communication systems.
+        </h1>
+      </section>
 
-        <section class="intro" data-reveal style="--reveal-delay: 90ms">
+      <section class="entry reveal" id="now">
+        <h2 class="entry-label"><span class="entry-n">01</span>Now</h2>
+        <div class="entry-body">
           <p>
-            I'm Sebastian Peñaherrera, a biotechnology engineer and entrepreneur
-            working on curing age-related diseases by harnessing cellular
-            intelligence and communication systems.
-          </p>
-        </section>
-
-        <section class="section" id="now" data-section data-reveal>
-          <h2 class="section-label">Now</h2>
-          <p class="section-body" data-spotlight>
             I am currently focused on understanding bioelectricity as a key
-            communication system for cellular intelligence. I am interested in how
-            electrical signaling helps cells coordinate behavior across tissues,
-            and how that layer of control could open new paths for regeneration,
-            repair, and healthier human longevity.
+            communication system for cellular intelligence. I am interested in
+            how electrical signaling helps cells coordinate behavior across
+            tissues, and how that layer of control could open new paths for
+            regeneration, repair, and healthier human longevity.
           </p>
-        </section>
+        </div>
+      </section>
 
-        <section class="section" id="research" data-section data-reveal>
-          <h2 class="section-label">Research</h2>
-          <p class="section-body" data-spotlight>
+      <section class="entry reveal" id="research">
+        <h2 class="entry-label"><span class="entry-n">02</span>Research</h2>
+        <div class="entry-body">
+          <p>
             Before this, my scientific work focused on stem cell therapy and
             mitochondrial transfer. I worked on closely mimicking human
-            physiology through in vitro 3D culture systems to test interventions
-            for wound healing, senescence reduction, and tissue regeneration. I
-            designed and tested a protocol that reduced senescence markers by 36%
-            in induced senescent fibroblasts, and I contributed to collaborative
-            work on skin healing, intercellular communication, extracellular
-            mitochondrial DNA, and the therapeutic potential of long non-coding
-            RNAs.
+            physiology through in vitro 3D culture systems to test
+            interventions for wound healing, senescence reduction, and tissue
+            regeneration. I designed and tested a protocol that reduced
+            senescence markers by 36% in induced senescent fibroblasts, and I
+            contributed to collaborative work on skin healing, intercellular
+            communication, extracellular mitochondrial DNA, and the therapeutic
+            potential of long non-coding RNAs.
           </p>
-        </section>
+        </div>
+      </section>
 
-        <section class="section" id="scientific-background" data-section data-reveal>
-          <h2 class="section-label">Scientific Background</h2>
-          <p class="section-body" data-spotlight>
-            As Director's Research Assistant at the Biomedical Institute at USFQ,
-            I worked across regenerative medicine, cell culture, mitochondrial
-            research, and translational bioengineering. I also applied
-            bioinformatics pipelines to identify molecular targets involved in
-            skin metabolism, collaborated with Columbia University on
-            nomenclature for cell-free mitochondrial DNA, and studied whale
+      <section class="entry reveal" id="scientific-background">
+        <h2 class="entry-label"><span class="entry-n">03</span>Background</h2>
+        <div class="entry-body">
+          <p>
+            As Director's Research Assistant at the Biomedical Institute at
+            USFQ, I worked across regenerative medicine, cell culture,
+            mitochondrial research, and translational bioengineering. I also
+            applied bioinformatics pipelines to identify molecular targets
+            involved in skin metabolism, collaborated with Columbia University
+            on nomenclature for cell-free mitochondrial DNA, and studied whale
             airway microbiota using Oxford Nanopore Sequencing and QIIME2.
           </p>
-        </section>
+        </div>
+      </section>
 
-        <section class="section" id="publications" data-section data-reveal>
-          <h2 class="section-label">Publications and Patent</h2>
-          <p class="section-body" data-spotlight>
+      <section class="entry reveal" id="publications">
+        <h2 class="entry-label"><span class="entry-n">04</span>Publications</h2>
+        <div class="entry-body">
+          <p>
             I have authored peer-reviewed publications in regenerative medicine
             and mitochondrial science, including work on mitochondrial
-            transfer/transplant, extracellular mtDNA, and mitochondria as living
-            drugs. I am also co-owner of a submitted patent focused on priming
-            MSCs to produce conditioned medium that reduces senescence and
-            enhances fibroblast proliferation.
+            transfer/transplant, extracellular mtDNA, and mitochondria as
+            living drugs. I am also co-owner of a submitted patent focused on
+            priming MSCs to produce conditioned medium that reduces senescence
+            and enhances fibroblast proliferation.
           </p>
-        </section>
+          <p>
+            <a
+              href="https://scholar.google.com/citations?user=hfHKcFgAAAAJ&hl=en"
+              target="_blank"
+              rel="noreferrer"
+              >Google Scholar ↗</a
+            >
+          </p>
+        </div>
+      </section>
 
-        <section class="section" id="building" data-section data-reveal>
-          <h2 class="section-label">Building</h2>
-          <p class="section-body" data-spotlight>
+      <section class="entry reveal" id="building">
+        <h2 class="entry-label"><span class="entry-n">05</span>Building</h2>
+        <div class="entry-body">
+          <p>
             Beyond research, I founded a biotechnology startup, secured
             non-dilutive funding to advance R&amp;D and early market entry, and
             built teams across science, operations, and product execution. I
             care about translating frontier science into systems that can reach
             people outside the lab.
           </p>
-        </section>
+        </div>
+      </section>
 
-        <section class="section" id="recognition" data-section data-reveal>
-          <h2 class="section-label">Recognition</h2>
-          <p class="section-body" data-spotlight>
-            I am a TIME Fellow alumnus, Start Fellowship alumnus, IQ Conekta
-            alumnus, and magna cum laude graduate of Universidad San Francisco de
-            Quito.
-          </p>
-        </section>
+      <section class="entry reveal" id="recognition">
+        <h2 class="entry-label"><span class="entry-n">06</span>Recognition</h2>
+        <div class="entry-body">
+          <ul class="rows">
+            <li><span>TIME Fellow</span><span class="rows-note">Alumnus</span></li>
+            <li><span>Start Fellowship</span><span class="rows-note">Alumnus</span></li>
+            <li><span>IQ Conekta</span><span class="rows-note">Alumnus</span></li>
+            <li>
+              <span>Universidad San Francisco de Quito</span
+              ><span class="rows-note">Magna cum laude</span>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-        <section class="section" id="links" data-section data-reveal>
-          <h2 class="section-label">Links</h2>
-          <div class="link-rows">
-            <p class="link-row">
-              <span class="link-label">Email</span>
+      <section class="entry reveal" id="links">
+        <h2 class="entry-label"><span class="entry-n">07</span>Contact</h2>
+        <div class="entry-body">
+          <ul class="rows">
+            <li>
               <a href="mailto:sebastian.penaherrera.c@gmail.com"
                 >sebastian.penaherrera.c@gmail.com</a
-              >
-            </p>
-            <p class="link-row">
-              <span class="link-label">Google Scholar</span>
+              ><span class="rows-note">Email</span>
+            </li>
+            <li>
               <a
                 href="https://scholar.google.com/citations?user=hfHKcFgAAAAJ&hl=en"
                 target="_blank"
                 rel="noreferrer"
-                >Profile</a
-              >
-            </p>
-          </div>
-        </section>
-
-        <div class="scroll-rail" aria-hidden="true">
-          <div class="scroll-rail-track"></div>
-          <div class="scroll-rail-fill"></div>
-          <div class="scroll-rail-dot"></div>
+                >Profile ↗</a
+              ><span class="rows-note">Google Scholar</span>
+            </li>
+          </ul>
         </div>
+      </section>
 
-        <p class="footer-line" data-reveal>
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="local-time">--:--</span> in Quito, Ecuador
-        </p>
-      </div>
+      <footer class="foot">
+        <span id="local-time">--:--</span> in Quito, Ecuador
+      </footer>
     </main>
 
     <script src="script.js"></script>
