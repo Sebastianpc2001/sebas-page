@@ -84,6 +84,7 @@ const membrane = (() => {
   let width = 0;
   let height = 0;
   let lastFire = 0;
+  let peak = { mv: -70, until: 0 };
 
   const colors = {
     text: "rgba(242, 237, 228, 0.5)",
@@ -160,9 +161,12 @@ const membrane = (() => {
     if (readout && vm) {
       const rect = readout.getBoundingClientRect();
       const d = displacement(rect.left + rect.width / 2, now);
-      const mv = Math.round(d >= 0 ? -70 + d * 110 : -70 + d * 33);
+      let mv = Math.round(d >= 0 ? -70 + d * 110 : -70 + d * 33);
+      // The spike crosses the probe in ~20ms; hold the peak so it can be read.
+      if (mv > peak.mv || now > peak.until) peak = { mv, until: mv > -40 ? now + 260 : 0 };
+      if (now < peak.until) mv = peak.mv;
       vm.textContent = (mv < 0 ? "−" : "+") + Math.abs(mv);
-      readout.classList.toggle("is-firing", d > 0.15);
+      readout.classList.toggle("is-firing", mv > -40);
     }
   }
 
