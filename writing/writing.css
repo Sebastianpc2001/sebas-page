@@ -1,0 +1,366 @@
+body.writing-page {
+  margin: 0;
+  color: var(--text);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 0.98rem + 0.2vw, 1.1rem);
+  line-height: 1.75;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+}
+
+body.writing-page,
+body.writing-page * {
+  box-sizing: border-box;
+}
+
+body.writing-page a {
+  color: inherit;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.15em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+body.writing-page a:hover {
+  color: var(--accent);
+}
+
+body.writing-page a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 0.15em;
+}
+
+body.writing-page header,
+body.writing-page nav,
+body.writing-page main,
+body.writing-page article,
+body.writing-page section,
+body.writing-page footer {
+  display: block;
+}
+
+body.writing-page nav,
+body.writing-page main,
+body.writing-page article,
+body.writing-page footer,
+body.writing-page header {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+}
+
+body.writing-page header {
+  padding-block: clamp(1rem, 3vw, 2rem);
+}
+
+body.writing-page nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+
+body.writing-page nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+body.writing-page nav a:hover {
+  color: var(--text);
+}
+
+body.writing-page main {
+  padding-block: clamp(0.5rem, 2vw, 2rem) clamp(3rem, 8vw, 6rem);
+}
+
+body.writing-page article {
+  max-width: 68ch;
+}
+
+body.writing-page article > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure, table, hr, time) {
+  margin-block: 0;
+}
+
+body.writing-page article > :where(p, ul, ol, dl, blockquote, pre, figure, table) + :where(p, ul, ol, dl, blockquote, pre, figure, table, h2, h3, h4, h5, h6) {
+  margin-top: 1.1em;
+}
+
+body.writing-page h1,
+body.writing-page h2,
+body.writing-page h3,
+body.writing-page h4,
+body.writing-page h5,
+body.writing-page h6 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--text);
+}
+
+body.writing-page h1 {
+  font-size: clamp(2.2rem, 5vw, 4.2rem);
+  margin-block: 0 0.4em;
+}
+
+body.writing-page h2 {
+  font-size: clamp(1.55rem, 3vw, 2.3rem);
+  margin-top: 1.7em;
+}
+
+body.writing-page h3 {
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  margin-top: 1.5em;
+}
+
+body.writing-page h4,
+body.writing-page h5,
+body.writing-page h6 {
+  font-size: 1rem;
+  margin-top: 1.4em;
+  color: var(--muted);
+}
+
+body.writing-page p,
+body.writing-page li,
+body.writing-page dd,
+body.writing-page dt,
+body.writing-page blockquote,
+body.writing-page time {
+  font-size: inherit;
+}
+
+body.writing-page time {
+  display: inline-block;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92em;
+}
+
+body.writing-page ul,
+body.writing-page ol {
+  padding-left: 1.4em;
+}
+
+body.writing-page li + li {
+  margin-top: 0.35em;
+}
+
+body.writing-page hr {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--faint) 85%, transparent);
+  margin-block: 2rem;
+}
+
+body.writing-page blockquote {
+  margin-left: 0;
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--faint));
+  color: var(--muted);
+  font-style: italic;
+}
+
+body.writing-page blockquote > :first-child {
+  margin-top: 0;
+}
+
+body.writing-page blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+body.writing-page figure {
+  margin-inline: 0;
+}
+
+body.writing-page img,
+body.writing-page video,
+body.writing-page svg,
+body.writing-page canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+body.writing-page img {
+  display: block;
+  border-radius: 0.4rem;
+}
+
+body.writing-page figcaption {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+body.writing-page code,
+body.writing-page kbd,
+body.writing-page samp,
+body.writing-page pre {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
+body.writing-page code,
+body.writing-page kbd,
+body.writing-page samp {
+  overflow-wrap: anywhere;
+}
+
+body.writing-page pre {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--faint) 85%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--faint) 16%, transparent);
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 2;
+}
+
+body.writing-page pre code {
+  display: block;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+body.writing-page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.96em;
+}
+
+body.writing-page th,
+body.writing-page td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--faint) 80%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+body.writing-page thead th {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+body.writing-page .archive-list,
+body.writing-page ul.archive-list,
+body.writing-page ol.archive-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+body.writing-page .archive-list li,
+body.writing-page ul.archive-list li,
+body.writing-page ol.archive-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  align-items: baseline;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--faint) 70%, transparent);
+}
+
+body.writing-page .archive-list li > time,
+body.writing-page ul.archive-list li > time,
+body.writing-page ol.archive-list li > time {
+  grid-column: 1;
+  white-space: nowrap;
+}
+
+body.writing-page .archive-list li > :not(time),
+body.writing-page ul.archive-list li > :not(time),
+body.writing-page ol.archive-list li > :not(time) {
+  grid-column: 2;
+  min-width: 0;
+}
+
+body.writing-page .archive-list a,
+body.writing-page article a {
+  word-break: break-word;
+}
+
+body.writing-page :where(p, li, dd, blockquote) :where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+body.writing-page .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 40rem) {
+  body.writing-page {
+    line-height: 1.7;
+  }
+
+  body.writing-page nav,
+  body.writing-page main,
+  body.writing-page article,
+  body.writing-page footer,
+  body.writing-page header {
+    width: min(100% - 1.2rem, 72rem);
+  }
+
+  body.writing-page .archive-list li,
+  body.writing-page ul.archive-list li,
+  body.writing-page ol.archive-list li {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  body.writing-page .archive-list li > time,
+  body.writing-page ul.archive-list li > time,
+  body.writing-page ol.archive-list li > time,
+  body.writing-page .archive-list li > :not(time),
+  body.writing-page ul.archive-list li > :not(time),
+  body.writing-page ol.archive-list li > :not(time) {
+    grid-column: 1;
+  }
+}
+
+body.writing-page main {
+  width: min(calc(100% - 3rem), 46rem);
+  margin: 0 auto;
+}
+body.writing-page main > nav {
+  padding-block: 1rem clamp(3rem, 10vw, 7rem);
+}
+body.writing-page :is(nav, article, header, footer) {
+  width: 100%;
+}
+body.writing-page main > ul {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--faint);
+}
+body.writing-page main > ul li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: 1.2rem;
+  border-bottom: 1px solid var(--faint);
+}
+body.writing-page main > ul a {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+}
+body.writing-page article footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--faint);
+}

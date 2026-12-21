@@ -1,0 +1,79 @@
+name: Build writing pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "writing/posts/**"
+      - "scripts/build_writing.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: writing-main
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install Markdown==3.8.2
+
+      - name: Build writing output
+        run: python scripts/build_writing.py
+
+      - name: Commit and push with retries
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          attempt=0
+          max_attempts=3
+
+          while [ "$attempt" -lt "$max_attempts" ]; do
+            attempt=$((attempt + 1))
+
+            git add -A writing
+
+            if git diff --cached --quiet; then
+              echo "No changes to commit."
+              exit 0
+            fi
+
+            git commit -m "Build writing pages"
+
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "Push failed after $max_attempts attempts."
+              exit 1
+            fi
+
+            echo "Push failed; fetching latest main and rebuilding before retrying..."
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/build_writing.py
+          done

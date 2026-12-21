@@ -33,3 +33,18 @@ Create a clean, static personal site in plain HTML/CSS/JS with a similar minimal
 
 ## Local preview
 Open `index.html` directly or serve with any static server.
+
+## Publish an essay
+
+[Upload a Markdown file](https://github.com/Sebastianpc2001/sebas-page/upload/main/writing/posts) or [write one in GitHub](https://github.com/Sebastianpc2001/sebas-page/new/main/writing/posts). Choose a filename like `what-cells-remember.md`. Its name becomes the permanent URL at `/writing/what-cells-remember/`.
+
+```markdown
+Title: What cells remember
+Date: 2026-12-21
+
+The opening paragraph goes here.
+```
+
+The title is required. Omit the date for an undated note. To link an X discussion, add a line beginning with `Thread: ` followed by the full X status URL before the blank line. Use Markdown for links, headings and images. Commit to main to publish. GitHub Actions rebuilds the archive and Cloudflare Pages deploys it. Edit the same file for revisions, or delete it to remove the essay.
+
+For a local preview, install `Markdown==3.8.2` in a Python virtual environment, run `python scripts/build_writing.py`, then serve the repository with `python -m http.server`.
